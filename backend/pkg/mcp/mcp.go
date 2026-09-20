@@ -28,7 +28,12 @@ func NewMCPServer(token string) *MCPServer {
 
 func (s *MCPServer) RunWithGin(router *gin.Engine) {
 	slogLogger := slog.New(&log.ZapSlogAdapter{Logger: log.GetLogger()})
-	stream := server.NewStreamableHTTPServer(s.MCPServer, server.WithStreamableHTTPLogger(slogLogger))
+	stream := server.NewStreamableHTTPServer(s.MCPServer,
+		server.WithStreamableHTTPLogger(slogLogger),
+		// 服务经反向代理/frp 隧道暴露且 /mcp 带 token 鉴权,
+		// 关闭 mcp-go 的 DNS rebinding 防护(回环连接 + 非 localhost Host 会 403)
+		server.WithDisableLocalhostProtection(true),
+	)
 	s.Init()
 	// 将MCP处理程序注册到Gin路由器
 	router.Any("/mcp", func(c *gin.Context) {

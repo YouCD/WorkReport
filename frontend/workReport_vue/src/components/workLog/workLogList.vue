@@ -397,7 +397,8 @@ function getAiWorkLogFromWeekHandler() {
 }
 
 function sendEmailHandler() {
-  ruleForm.value.validate().then(() => {
+  // 邮件发送只需要校验内容，工作大类/子类仅“添加”时需要
+  ruleForm.value.validate(['content']).then(() => {
     let params = {
       content: form.content,
       date: form.date.startOf('day').unix(),
