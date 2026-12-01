@@ -46,7 +46,7 @@
             <a-button @click="clearContentHandler">
               清空
             </a-button>
-            <a-button danger :icon="h(AiIcon)" @click="sendEmailHandler">
+            <a-button danger @click="sendEmailHandler">
               邮件发送
             </a-button>
             <a-button :icon="h(AiIcon)" @click="addContentHandler">
@@ -405,6 +405,7 @@ function sendEmailHandler() {
     }
     sendEmailApi(params).then(res => {
       if (res.data.flag) {
+        form.content = undefined
         message.success(res.data.msg)
       } else {
         message.error(res.data.msg || "发送失败")

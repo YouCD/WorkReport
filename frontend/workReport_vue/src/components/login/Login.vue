@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-    import { reactive, ref, onBeforeMount } from 'vue'
+    import { reactive, ref } from 'vue'
     import { useRouter, useRoute } from 'vue-router'
     import { message } from 'ant-design-vue'
     import { Login } from '../api/user'
@@ -54,9 +54,15 @@
         password: [{ required: true, message: '请输入密码' }],
     }
 
-    onBeforeMount(() => {
-        localStorage.clear()
-    })
+    // 取 redirect 参数中第一个合法的站内相对路径；非法（如嵌套的 /login?redirect=... 或外部地址）则返回空串
+    function getRedirectTarget(): string {
+        const raw = route.query.redirect
+        const redirect = Array.isArray(raw) ? (raw[0] as string) : (raw as string)
+        if (redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/login')) {
+            return redirect
+        }
+        return ''
+    }
 
     const handleFinish = (values: any) => {
         Login(values).then(res => {
@@ -64,14 +70,10 @@
                 message.success(res.data.msg);
                 localStorage.setItem('jwt', res.data.data.token);
                 localStorage.setItem('uid', res.data.data.uid);
-                const redirect = route.query.redirect as string;
-                if (redirect) {
-                    router.push(redirect)
-                } else {
-                    router.push('/')
-                }
-            } else if (!res.data.flag) {
-                message.success(res.data.msg);
+                // 登录成功后跳回 redirect 目标路由，非法则回首页
+                router.push(getRedirectTarget() || '/')
+            } else {
+                message.error(res.data.msg);
             }
         });
     }

@@ -19,7 +19,8 @@ var (
 	//listWorkTypes = mcp.NewTool("listWorkTypes",
 	//	mcp.WithDescription("列出所有工作类别及其子类"),
 	//)
-	addWorkLog = mcp.NewTool("addWorkLog", mcp.WithDescription("功能：添加工作日志"),
+	addWorkLog = mcp.NewTool(
+		"addWorkLog", mcp.WithDescription("功能：添加工作日志"),
 		mcp.WithString("content", mcp.Description("工作内容")),
 	)
 

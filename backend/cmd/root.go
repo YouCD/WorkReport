@@ -67,7 +67,8 @@ func Execute() {
 
 func init() {
 	// cobra.OnInitialize(initConfig)
-	rootCmd.AddCommand(versionCmd,
+	rootCmd.AddCommand(
+		versionCmd,
 		initCmd,
 		runCmd,
 		updateCmd,

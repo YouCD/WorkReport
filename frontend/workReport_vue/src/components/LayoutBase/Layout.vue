@@ -57,6 +57,9 @@ function localStorageUID() {
   uid.value = localStorage.getItem("uid") || ""
 }
 function logout() {
+  // 退出登录时清除登录态（登录页不再整体清空 localStorage）
+  localStorage.removeItem('jwt')
+  localStorage.removeItem('uid')
   router.push('/login')
 }
 

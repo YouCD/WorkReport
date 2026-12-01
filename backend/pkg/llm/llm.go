@@ -39,7 +39,7 @@ func WorkTypes(ctx context.Context, content, workTypes string) (*types.LlmType, 
 
 	var t types.LlmType
 
-	err = json.Unmarshal([]byte(Content), &t)
+	err = json.Unmarshal([]byte(stripJSONFence(Content)), &t)
 	if err != nil {
 		return nil, err
 	}
@@ -79,6 +79,7 @@ func WeekWorkLog(ctx context.Context, contents string) (*types.LlmContents, erro
 	log.WithCtx(context.Background()).Debug(Content)
 	return &t, nil
 }
+
 func stripJSONFence(s string) string {
 	s = strings.TrimSpace(s)
 	s = strings.TrimPrefix(s, "```json")

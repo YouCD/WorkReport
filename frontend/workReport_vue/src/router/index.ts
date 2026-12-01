@@ -48,29 +48,51 @@ const router = createRouter({
             ]
         },
 
-
+        // 未知路由兜底：统一回到首页（守卫会接着检查登录状态）
+        {
+            path: '/:pathMatch(.*)*',
+            redirect: '/home',
+        },
     ],
 });
 
+// 只允许站内合法相对路径作为跳转目标：防止 redirect 参数嵌套（/login 套 /login）以及开放重定向
+function isValidRedirect(redirect: string): boolean {
+    return !!redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/login')
+}
+
 router.beforeEach((to, from, next) => {
-    if (to.path === "/") {
-        next({ path: "/home" })
+    const isAuthenticated = !!localStorage.getItem('jwt')
+
+    // 根路径统一跳首页
+    if (to.path === '/') {
+        next({ path: '/home', replace: true })
         return
     }
-    // 这个一定要加，没有next()页面不会跳转的。这部分还不清楚的去翻一下官网就明白了
-    if (to.meta.needLogin) {
-        if (localStorage.jwt) {
-            next()
-        } else {
-            next({
-                path: '/login',
-                query: { redirect: to.fullPath } // 将跳转的路由path作为参数，登录成功后跳转到该路由
-            })
 
+    // 已登录访问登录页：回到 redirect 目标（非法则回首页），避免停留在登录页
+    if (to.path === '/login') {
+        if (isAuthenticated) {
+            const redirect = typeof to.query.redirect === 'string' ? to.query.redirect : ''
+            next({ path: isValidRedirect(redirect) ? redirect : '/home', replace: true })
+        } else {
+            next()
         }
-    } else {
-        next()
+        return
     }
+
+    // 需要登录但未登录：跳登录页，并把目标路由作为参数，登录成功后跳回
+    if (to.meta.needLogin && !isAuthenticated) {
+        next({
+            path: '/login',
+            query: { redirect: to.fullPath },
+            replace: true,
+        })
+        return
+    }
+
+    // 这个一定要加，没有next()页面不会跳转的。这部分还不清楚的去翻一下官网就明白了
+    next()
 });
 export default router
 //

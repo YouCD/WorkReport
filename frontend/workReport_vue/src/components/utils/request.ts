@@ -68,15 +68,22 @@ service.interceptors.response.use(
                 // 401: 未登录
                 // 未登录则跳转登录页面，并携带当前页面的路径
                 // 在登录成功后返回当前页面，这一步需要在登录页操作。
-                case 401:
+                case 401: {
                     message.warning("Token过期，请重新认证");
-                    router.replace({
-                        path: "/login",
-                        query: {
-                            redirect: router.currentRoute.value.fullPath
-                        }
-                    });
-                    break;
+                    // Token已失效，清除登录态，避免守卫因残留 jwt 把用户又弹回受保护页面
+                    localStorage.removeItem('jwt')
+                    // 已经在登录页时不再重复跳转，否则 redirect 参数会层层嵌套（/login?redirect=/login?redirect=...）
+                    const current = router.currentRoute.value
+                    if (current.path !== "/login") {
+                        router.replace({
+                            path: "/login",
+                            query: {
+                                redirect: current.fullPath
+                            }
+                        });
+                    }
+                    break
+                }
                 case 402:
                     message.warning("部分功能未开放");
                     break;
