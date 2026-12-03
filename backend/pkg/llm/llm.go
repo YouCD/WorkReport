@@ -32,7 +32,7 @@ func WorkTypes(ctx context.Context, content, workTypes string) (*types.LlmType, 
 	)
 	if err != nil {
 		log.WithCtx(context.Background()).Error("解码响应时发生错误:", err)
-		return nil, err
+		return nil, fmt.Errorf("创建对话请求失败: %w", err)
 	}
 
 	Content := resp.Choices[0].Message.Content
@@ -41,7 +41,7 @@ func WorkTypes(ctx context.Context, content, workTypes string) (*types.LlmType, 
 
 	err = json.Unmarshal([]byte(stripJSONFence(Content)), &t)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("解析LLM响应失败: %w", err)
 	}
 
 	return &t, nil
@@ -66,7 +66,7 @@ func WeekWorkLog(ctx context.Context, contents string) (*types.LlmContents, erro
 	)
 	if err != nil {
 		log.WithCtx(context.Background()).Error("解码响应时发生错误:", err)
-		return nil, err
+		return nil, fmt.Errorf("创建对话请求失败: %w", err)
 	}
 
 	Content := resp.Choices[0].Message.Content
@@ -74,7 +74,7 @@ func WeekWorkLog(ctx context.Context, contents string) (*types.LlmContents, erro
 	err = json.Unmarshal([]byte(stripJSONFence(Content)), &t)
 	if err != nil {
 		log.WithCtx(context.Background()).Debug(Content)
-		return nil, err
+		return nil, fmt.Errorf("解析LLM响应失败: %w", err)
 	}
 	log.WithCtx(context.Background()).Debug(Content)
 	return &t, nil

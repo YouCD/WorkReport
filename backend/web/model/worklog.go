@@ -14,7 +14,7 @@ func (SysDic) TableName() string {
 
 // UserTable 用户表
 //
-//nolint:tagliatelle
+//nolint:tagliatelle // JSON 字段是既有 API/DB 契约, 不能重命名
 type UserTable struct {
 	ID         int    `gorm:"primaryKey;column:id;type:int(11) AUTO_INCREMENT;not null" json:"-"`
 	UserName   string `gorm:"unique;column:user_name;type:varchar(100)" json:"user_name"` // 用户名
@@ -41,7 +41,7 @@ func (WorkContent) TableName() string {
 
 // WorkContentResp 获取工作内容
 //
-//nolint:tagliatelle
+//nolint:tagliatelle // JSON 字段是既有 API 契约, 不能重命名
 type WorkContentResp struct {
 	ID      int    `json:"id"`
 	Date    int64  `json:"date"`     // 日期

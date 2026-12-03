@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	"WorkReport/pkg/llm"
@@ -16,7 +17,7 @@ import (
 )
 
 var (
-	//listWorkTypes = mcp.NewTool("listWorkTypes",
+	// listWorkTypes = mcp.NewTool("listWorkTypes",
 	//	mcp.WithDescription("列出所有工作类别及其子类"),
 	//)
 	addWorkLog = mcp.NewTool(
@@ -27,11 +28,16 @@ var (
 	typesCache = map[*model.SysDic][]*model.SysDic{}
 )
 
+var (
+	errContentEmpty = errors.New("content不能为空")
+	errNoWorkType   = errors.New("未找到对应的工作类别")
+)
+
 func typesCacheStr() string {
-	var workTypes []*types.ListWorkTypesItem
+	workTypes := make([]*types.ListWorkTypesItem, 0, len(typesCache))
 
 	for dic, dics := range typesCache {
-		var type2 []string
+		type2 := make([]string, 0, len(dics))
 		for _, sysDic := range dics {
 			type2 = append(type2, sysDic.Description)
 		}
@@ -40,22 +46,24 @@ func typesCacheStr() string {
 			Type2: type2,
 		})
 	}
-	marshal, _ := json.Marshal(workTypes)
+	marshal, err := json.Marshal(workTypes)
+	if err != nil {
+		log.WithCtx(context.Background()).Error(err)
+		return ""
+	}
 	return string(marshal)
 }
 
-func ListWorkTypes(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+func ListWorkTypes(_ context.Context, _ mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	var workTypes []*types.ListWorkTypesItem
 	h := model.SysDicMgr(db.GetDB())
 	rows, err := h.GetFromType(1)
 	if err != nil {
 		log.WithCtx(context.Background()).Error(err)
-		return nil, err
+		return nil, fmt.Errorf("获取工作类别失败: %w", err)
 	}
 
-	var result []string
 	for _, row := range rows {
-		result = append(result, row.Description)
 		var type2 []*model.SysDic
 		err = model.SysDicMgr(db.GetDB()).Where("type =2 and pid = ?", row.ID).Find(&type2).Error
 		if err != nil {
@@ -76,24 +84,31 @@ func ListWorkTypes(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallT
 
 		typesCache[row] = type2
 	}
-	marshal, _ := json.Marshal(workTypes)
+	marshal, err := json.Marshal(workTypes)
+	if err != nil {
+		return nil, fmt.Errorf("序列化工作类别失败: %w", err)
+	}
 	// fmt.Println(string(marshal))
-	return mcp.NewToolResultJSON(string(marshal))
+	toolResult, err := mcp.NewToolResultJSON(string(marshal))
+	if err != nil {
+		return nil, fmt.Errorf("生成工具结果失败: %w", err)
+	}
+	return toolResult, nil
 }
 
 func AddWorkLog(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	var c types.Content
 	err := request.BindArguments(&c)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("绑定参数失败: %w", err)
 	}
 	if c.Content == "" {
-		return nil, errors.New("content不能为空")
+		return nil, errContentEmpty
 	}
 	workTypes, err := llm.WorkTypes(ctx, c.Content, typesCacheStr())
 	if err != nil {
 		log.WithCtx(context.Background()).Error(err)
-		return nil, err
+		return nil, fmt.Errorf("解析工作类别失败: %w", err)
 	}
 
 	var type1, type2 int
@@ -109,7 +124,7 @@ func AddWorkLog(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallTool
 		}
 	}
 	if type1 == 0 || type2 == 0 {
-		return nil, errors.New("未找到对应的工作类别")
+		return nil, errNoWorkType
 	}
 	d := c.Date
 	if d == 0 {

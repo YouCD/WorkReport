@@ -26,7 +26,7 @@ func InitTables(user, pwd, host, port, name, username, password string) error {
 	// db.Set("gorm:table_options", "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4").Migrator().CreateTable(&model.UserTable{})
 	if err != nil {
 		log.WithCtx(context.Background()).Error(err)
-		return fmt.Errorf("Open error %w", err)
+		return fmt.Errorf("open error %w", err)
 	}
 	err = _db.Set("gorm:table_options", "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4").AutoMigrate(&model.SysDic{}, &model.UserTable{}, &model.WorkContent{})
 	if err != nil {
@@ -53,7 +53,7 @@ func CreateOrUpdateUser(username, password string) error {
 	err := _db.Model(&model.UserTable{}).Where("user_name =?", username).Scan(&userModel).Error
 	if err != nil {
 		log.WithCtx(context.Background()).Error(err)
-		return fmt.Errorf("Scan error %w", err)
+		return fmt.Errorf("scan error %w", err)
 	}
 	hashPW, err := PasswordHash(password)
 	if err != nil {
@@ -69,13 +69,13 @@ func CreateOrUpdateUser(username, password string) error {
 		err = _db.Create(&user).Error
 		if err != nil {
 			log.WithCtx(context.Background()).Error(err)
-			return fmt.Errorf("Create error %w", err)
+			return fmt.Errorf("create error %w", err)
 		}
 	} else if userModel.UserName != "" {
 		err = _db.Model(&model.UserTable{}).Where("user_name = ?", username).Update("password", hashPW).Error
 		if err != nil {
 			log.WithCtx(context.Background()).Error(err)
-			return fmt.Errorf("Update error %w", err)
+			return fmt.Errorf("update error %w", err)
 		}
 	}
 	return nil

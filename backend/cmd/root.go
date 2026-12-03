@@ -13,7 +13,6 @@ import (
 	"github.com/youcd/toolkit/db"
 	"github.com/youcd/toolkit/file"
 	"github.com/youcd/toolkit/log"
-	toolkitlog "github.com/youcd/toolkit/log"
 )
 
 // var cfgFile string
@@ -22,7 +21,7 @@ var (
 	configFile string
 )
 
-//nolint:dupword
+//nolint:dupword // ASCII 横幅, 重复字母是图形设计需要
 const Logo = `                                                                      
 m     m               #      mmmmm                                m   
 #  #  #  mmm    m mm  #   m  #   "#  mmm   mmmm    mmm    m mm  mm#mm 
@@ -36,8 +35,8 @@ m     m               #      mmmmm                                m
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
 	Use:  Name,
-	Long: fmt.Sprintf("%s 是用于记录工作日志的系统", Name),
-	PersistentPreRun: func(cmd *cobra.Command, args []string) {
+	Long: Name + " 是用于记录工作日志的系统",
+	PersistentPreRun: func(cmd *cobra.Command, _ []string) {
 		if cmd.Name() == "version" || cmd.Name() == "update" {
 			return
 		}
@@ -49,7 +48,7 @@ var rootCmd = &cobra.Command{
 		if config.Cfg.Global.ProxyUrl != "" {
 			common.ProxyUrl = config.Cfg.Global.ProxyUrl
 		}
-		db.InitDB(config.Cfg.DB.User, config.Cfg.DB.Pwd, config.Cfg.DB.Host, config.Cfg.DB.Port, config.Cfg.DB.Name, toolkitlog.NewGormLogger(time.Second, config.Cfg.Global.LogLevel))
+		db.InitDB(config.Cfg.DB.User, config.Cfg.DB.Pwd, config.Cfg.DB.Host, config.Cfg.DB.Port, config.Cfg.DB.Name, log.NewGormLogger(time.Second, config.Cfg.Global.LogLevel))
 		log.Init(nil)
 		log.SetLogLevel(config.Cfg.Global.LogLevel)
 	},

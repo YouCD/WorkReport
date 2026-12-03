@@ -12,7 +12,7 @@ func JWTAuthMiddleware() gin.HandlerFunc {
 			ctx.Next()
 			return
 		}
-		//nolint:canonicalheader
+		//nolint:canonicalheader // "jwt" 是与前端约定的自定义请求头, 不能改成标准头
 		jwtStr := ctx.Request.Header.Get("jwt")
 
 		_, flag := ParseToken(jwtStr)
@@ -25,7 +25,7 @@ func JWTAuthMiddleware() gin.HandlerFunc {
 	}
 }
 
-// 处理跨域
+// CorsMiddleware 处理跨域
 func CorsMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		method := c.Request.Method

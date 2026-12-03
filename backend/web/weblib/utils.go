@@ -54,7 +54,7 @@ func UpdateCheck(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(200, NewEmptyDataSuccessResponse(fmt.Sprintf("已是最新版本%s", common.Version)))
+	ctx.JSON(200, NewEmptyDataSuccessResponse("已是最新版本"+common.Version))
 }
 
 var upgrade = websocket.Upgrader{
@@ -109,7 +109,9 @@ func Update(ctx *gin.Context) {
 					log.WithCtx(ctx.Request.Context()).Error(err)
 					return
 				}
-				client.WriteMessage(websocket.TextMessage, []byte("即将退出"))
+				if err = client.WriteMessage(websocket.TextMessage, []byte("即将退出")); err != nil {
+					log.WithCtx(ctx.Request.Context()).Error(err)
+				}
 				log.WithCtx(ctx.Request.Context()).Info("重命名成功")
 				time.Sleep(time.Second * 30)
 				log.WithCtx(ctx.Request.Context()).Info("即将退出")
@@ -119,6 +121,6 @@ func Update(ctx *gin.Context) {
 	}()
 	wg.Wait()
 
-	client.Close()
+	_ = client.Close()
 	os.Exit(0)
 }

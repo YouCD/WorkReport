@@ -52,7 +52,12 @@ func workLogFromWeek(ctx *gin.Context) {
 		r["工作大类与子类： "+v.Type1+"-"+v.Type2] = append(r["工作大类与子类： "+v.Type1+"-"+v.Type2], v.Content)
 	}
 
-	jsn, _ := json.Marshal(r)
+	jsn, err := json.Marshal(r)
+	if err != nil {
+		log.WithCtx(ctx.Request.Context()).Error(err)
+		ctx.JSON(500, NewEmptyDataErrorResponse(ErrToMsg(err)))
+		return
+	}
 	log.WithCtx(ctx.Request.Context()).Debug(string(jsn))
 	workLog, err2 := llm.WeekWorkLog(ctx, string(jsn))
 	if err2 != nil {

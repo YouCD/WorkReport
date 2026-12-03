@@ -7,7 +7,6 @@ import (
 	"gorm.io/gorm"
 )
 
-//nolint:revive
 var globalIsRelated bool = true // 全局预加载
 
 // prepare for other
@@ -40,8 +39,6 @@ func (obj *_BaseMgr) GetCtx() context.Context {
 }
 
 // Cancel cancel context
-//
-//nolint:revive
 func (obj *_BaseMgr) Cancel(c context.Context) {
 	obj.cancel()
 }
@@ -72,7 +69,7 @@ func (obj *_BaseMgr) New() *gorm.DB {
 }
 
 type options struct {
-	query map[string]interface{}
+	query map[string]any
 }
 
 // Option overrides behavior of Connect.

@@ -19,7 +19,6 @@ var runCmd = &cobra.Command{
 	Short: "run server.",
 	Run: func(_ *cobra.Command, _ []string) {
 		fmt.Printf("\r  \033[36%s\033[m  ", Logo)
-		//nolint:nosprintfhostport
 		err := common.OpenBrowser(fmt.Sprintf("http://%s:%s/#/", "127.0.0.1", config.Cfg.Global.Port))
 		if err != nil {
 			log.WithCtx(context.Background()).Error(err)

@@ -13,8 +13,6 @@ type _UserTableMgr struct {
 }
 
 // UserTableMgr open func
-//
-//nolint:revive
 func UserTableMgr(db *gorm.DB) *_UserTableMgr {
 	if db == nil {
 		log.WithCtx(context.Background()).Error("UserTableMgr need init by db")
@@ -82,7 +80,7 @@ func (obj *_UserTableMgr) WithCreateTime(createTime int64) Option {
 //nolint:nonamedreturns
 func (obj *_UserTableMgr) GetByOption(opts ...Option) (result UserTable, err error) {
 	options := options{
-		query: make(map[string]interface{}, len(opts)),
+		query: make(map[string]any, len(opts)),
 	}
 	for _, o := range opts {
 		o.apply(&options)
@@ -98,7 +96,7 @@ func (obj *_UserTableMgr) GetByOption(opts ...Option) (result UserTable, err err
 //nolint:nonamedreturns
 func (obj *_UserTableMgr) GetByOptions(opts ...Option) (results []*UserTable, err error) {
 	options := options{
-		query: make(map[string]interface{}, len(opts)),
+		query: make(map[string]any, len(opts)),
 	}
 	for _, o := range opts {
 		o.apply(&options)

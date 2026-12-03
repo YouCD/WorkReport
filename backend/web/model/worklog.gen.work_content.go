@@ -62,8 +62,6 @@ func (obj *_WorkContentMgr) PagerFromDate(date int64) (result []*WorkContentResp
 }
 
 // WorkContentMgr open func
-//
-//nolint:revive
 func WorkContentMgr(db *gorm.DB) *_WorkContentMgr {
 	if db == nil {
 		log.WithCtx(context.Background()).Error("WorkContentMgr need init by db")
@@ -138,7 +136,7 @@ func (obj *_WorkContentMgr) WithContent(content string) Option {
 //nolint:nonamedreturns
 func (obj *_WorkContentMgr) GetByOption(opts ...Option) (result WorkContent, err error) {
 	options := options{
-		query: make(map[string]interface{}, len(opts)),
+		query: make(map[string]any, len(opts)),
 	}
 	for _, o := range opts {
 		o.apply(&options)
@@ -154,7 +152,7 @@ func (obj *_WorkContentMgr) GetByOption(opts ...Option) (result WorkContent, err
 //nolint:nonamedreturns
 func (obj *_WorkContentMgr) GetByOptions(opts ...Option) (results []*WorkContent, err error) {
 	options := options{
-		query: make(map[string]interface{}, len(opts)),
+		query: make(map[string]any, len(opts)),
 	}
 	for _, o := range opts {
 		o.apply(&options)

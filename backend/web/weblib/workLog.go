@@ -20,13 +20,12 @@ import (
 )
 
 type ResourceData struct {
-	Code int         `json:"code"`
-	Msg  string      `json:"msg"`
-	Flag bool        `json:"flag"`
-	Data interface{} `json:"data"`
+	Code int    `json:"code"`
+	Msg  string `json:"msg"`
+	Flag bool   `json:"flag"`
+	Data any    `json:"data"`
 }
 
-//nolint:revive
 type ErrToMsgStruct struct {
 	Id     string
 	Code   int
@@ -50,7 +49,7 @@ func NewEmptyDataSuccessResponse(msg string) *ResourceData {
 	}
 }
 
-func NewSuccessResponse(msg string, data interface{}) *ResourceData {
+func NewSuccessResponse(msg string, data any) *ResourceData {
 	return &ResourceData{
 		Code: http.StatusOK,
 		Msg:  msg,
@@ -71,7 +70,7 @@ func NewEmptyDataErrorResponse(msg string) *ResourceData {
 func ErrToMsg(err error) string {
 	msgStruct := ErrToMsgStruct{}
 	data := []byte(err.Error())
-	//nolint:musttag
+	//nolint:musttag // 只用于解析 DB 层错误文本的 JSON, 字段名由错误生成器决定
 	if err2 := json.Unmarshal(data, &msgStruct); err2 != nil {
 		log.WithCtx(context.Background()).Error(err)
 		log.WithCtx(context.Background()).Error(err2)
@@ -81,12 +80,12 @@ func ErrToMsg(err error) string {
 	return msgStruct.Detail
 }
 
-//nolint:tagliatelle
+//nolint:tagliatelle // 既有 API 的 JSON 字段契约, 不能重命名
 type TypeList struct {
 	TypeList []*model.SysDic `json:"type_list"`
 }
 
-//nolint:tagliatelle
+//nolint:tagliatelle // 既有 API 的 JSON 字段契约, 不能重命名
 type WorkContentRespList struct {
 	WorkContentRespList []*model.WorkContentResp `json:"work_content_resp_list"`
 	Sum                 int                      `json:"sum"`
@@ -156,7 +155,7 @@ func modifyWorkLog(ctx *gin.Context) {
 	}
 
 	h := model.WorkContentMgr(db.GetDB())
-	err = h.Where("id =?", workContent.ID).Updates(map[string]interface{}{"date": workContent.Date, "type1": workContent.Type1, "type2": workContent.Type2, "content": workContent.Content}).Error
+	err = h.Where("id =?", workContent.ID).Updates(map[string]any{"date": workContent.Date, "type1": workContent.Type1, "type2": workContent.Type2, "content": workContent.Content}).Error
 	if err != nil {
 		ctx.JSON(500, NewEmptyDataErrorResponse(ErrToMsg(err)))
 		return
@@ -203,7 +202,7 @@ func editWorkType(ctx *gin.Context) {
 		return
 	}
 	h := model.SysDicMgr(db.GetDB())
-	err = h.Where("id =?", sysDic.ID).Updates(map[string]interface{}{"pid": sysDic.Pid, "type": sysDic.Type, "description": sysDic.Description}).Error
+	err = h.Where("id =?", sysDic.ID).Updates(map[string]any{"pid": sysDic.Pid, "type": sysDic.Type, "description": sysDic.Description}).Error
 	if err != nil {
 		ctx.JSON(200, NewEmptyDataErrorResponse(ErrToMsg(err)))
 		return

@@ -38,7 +38,6 @@ var updateCmd = &cobra.Command{
 			log.WithCtx(context.Background()).Error(err)
 		}
 		log.WithCtx(context.Background()).Infof("version: %s. The version is latest version.", common.Version)
-		return
 	},
 }
 

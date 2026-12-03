@@ -11,7 +11,7 @@ func IntToStr(i int) string {
 
 func StrToInt32(i string) int32 {
 	pageindex, _ := strconv.Atoi(i)
-	//nolint:gosec
+	//nolint:gosec // 分页参数远小于 int32 上限, G115 溢出不会发生
 	return int32(pageindex)
 }
 

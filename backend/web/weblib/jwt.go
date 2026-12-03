@@ -29,14 +29,14 @@ func GenerateToken(username string) (string, error) {
 	// 使用指定的签名方法创建签名对象
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, c)
 	// 使用指定的secret签名并获得完整的编码后的字符串token
-	//nolint:wrapcheck
+	//nolint:wrapcheck // jwt 签名错误已含算法/校验细节, 直接透传
 	return token.SignedString(MySecret)
 }
 
 // ParseToken 解析JWT
 func ParseToken(tokenString string) (*MyAuth, bool) {
 	// 解析token
-	token, err := jwt.ParseWithClaims(tokenString, &MyAuth{}, func(_ *jwt.Token) (interface{}, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &MyAuth{}, func(_ *jwt.Token) (any, error) {
 		return MySecret, nil
 	})
 	if err != nil {

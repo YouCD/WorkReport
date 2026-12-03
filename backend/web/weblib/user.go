@@ -16,7 +16,6 @@ type User struct {
 	Password string `json:"password"`
 }
 
-//nolint:revive
 type JwtRespData struct {
 	Token string `json:"token"`
 	Uid   string `json:"uid"`

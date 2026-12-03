@@ -26,11 +26,11 @@ type Email struct {
 	User string `json:"user,omitempty" yaml:"user"`
 	Pwd  string `json:"pwd,omitempty" yaml:"pwd"`
 
-	To          []string               `json:"to,omitempty" yaml:"to"`                   // 收件人
-	Cc          []string               `json:"cc,omitempty" yaml:"cc"`                   // 抄送人
-	SubjectTpl  string                 `json:"subjectTpl,omitempty" yaml:"subjectTpl"`   // 邮件主题
-	SubjectData map[string]interface{} `json:"subjectData,omitempty" yaml:"subjectData"` // 邮件主题数据
-	ContentTpl  string                 `json:"contentTpl,omitempty" yaml:"contentTpl"`   // 邮件内容模板
+	To          []string       `json:"to,omitempty" yaml:"to"`                   // 收件人
+	Cc          []string       `json:"cc,omitempty" yaml:"cc"`                   // 抄送人
+	SubjectTpl  string         `json:"subjectTpl,omitempty" yaml:"subjectTpl"`   // 邮件主题
+	SubjectData map[string]any `json:"subjectData,omitempty" yaml:"subjectData"` // 邮件主题数据
+	ContentTpl  string         `json:"contentTpl,omitempty" yaml:"contentTpl"`   // 邮件内容模板
 }
 type Global struct {
 	LogLevel string `json:"logLevel,omitempty" yaml:"logLevel"`
@@ -59,11 +59,18 @@ func ParserConfig(configFile string) {
 		panic(err)
 	}
 	file, _ := os.ReadFile(configFile)
-	var data map[string]interface{}
+	var data map[string]any
 	err = yaml.Unmarshal(file, &data)
 	if err != nil {
 		panic(err)
 	}
-	subjectData := data["email"].(map[string]interface{})["subjectData"].(map[string]interface{})
+	emailData, ok := data["email"].(map[string]any)
+	if !ok {
+		panic("配置文件中缺少 email 配置")
+	}
+	subjectData, ok := emailData["subjectData"].(map[string]any)
+	if !ok {
+		panic("配置文件中缺少 email.subjectData 配置")
+	}
 	Cfg.Email.SubjectData = subjectData
 }

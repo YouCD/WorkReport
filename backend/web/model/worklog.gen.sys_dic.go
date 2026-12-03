@@ -13,8 +13,6 @@ type _SysDicMgr struct {
 }
 
 // SysDicMgr open func
-//
-//nolint:revive
 func SysDicMgr(db *gorm.DB) *_SysDicMgr {
 	if db == nil {
 		log.WithCtx(context.Background()).Error("SysDicMgr need init by db")
@@ -82,7 +80,7 @@ func (obj *_SysDicMgr) WithType(_type int) Option {
 //nolint:nonamedreturns
 func (obj *_SysDicMgr) GetByOption(opts ...Option) (result SysDic, err error) {
 	options := options{
-		query: make(map[string]interface{}, len(opts)),
+		query: make(map[string]any, len(opts)),
 	}
 	for _, o := range opts {
 		o.apply(&options)
@@ -98,7 +96,7 @@ func (obj *_SysDicMgr) GetByOption(opts ...Option) (result SysDic, err error) {
 //nolint:nonamedreturns
 func (obj *_SysDicMgr) GetByOptions(opts ...Option) (results []*SysDic, err error) {
 	options := options{
-		query: make(map[string]interface{}, len(opts)),
+		query: make(map[string]any, len(opts)),
 	}
 	for _, o := range opts {
 		o.apply(&options)
